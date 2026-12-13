@@ -4,6 +4,7 @@ import random
 import sys
 import time
 from datetime import datetime
+from urllib.parse import urlsplit
 
 import requests
 from dotenv import load_dotenv
@@ -63,8 +64,13 @@ def ensure_resume() -> bool:
     if not RESUME_URL:
         print(f"[{datetime.now()}] No resume at {RESUME_PATH} and RESUME_URL not set.")
         return False
+    resume_url = RESUME_URL.strip()
+    parsed_url = urlsplit(resume_url)
+    if parsed_url.scheme not in {"http", "https"} or not parsed_url.netloc:
+        print(f"[{datetime.now()}] RESUME_URL must be a full absolute HTTP(S) URL.")
+        return False
     try:
-        resp = requests.get(RESUME_URL, timeout=30)
+        resp = requests.get(resume_url, timeout=30)
         resp.raise_for_status()
         os.makedirs(os.path.dirname(RESUME_PATH), exist_ok=True)
         with open(RESUME_PATH, "wb") as f:

@@ -12,7 +12,8 @@ bot-like cadence.
 
 2. **Host your resume somewhere with a direct download link** (Google Drive
    "anyone with link" share converted to a direct-download URL, Dropbox,
-   your own storage, etc.) — you'll paste that as `RESUME_URL` below.
+   your own storage, etc.) — set `RESUME_URL` to the complete absolute URL,
+   including `https://` (for example, `https://example.com/resume.pdf`).
 
 No other code changes needed.
 
