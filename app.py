@@ -145,14 +145,18 @@ def refresh_profile() -> bool:
     if not ensure_resume():
         return False
 
-    driver = build_driver()
+    driver = None
+    step = "starting browser"
     try:
+        driver = build_driver()
         wait = WebDriverWait(driver, 20)
 
+        step = "opening Naukri login"
         driver.get("https://www.naukri.com/")
         login_btn = wait.until(EC.element_to_be_clickable((By.LINK_TEXT, "Login")))
         login_btn.click()
 
+        step = "submitting login credentials"
         email_field = wait.until(
             EC.presence_of_element_located((By.XPATH, "//input[@type='text' or @name='email']"))
         )
@@ -161,24 +165,43 @@ def refresh_profile() -> bool:
         driver.find_element(By.XPATH, "//button[contains(text(),'Login')]").click()
         time.sleep(5)
 
+        step = "opening profile"
         driver.get("https://www.naukri.com/mnjuser/profile")
         time.sleep(5)
+        if driver.find_elements(By.XPATH, "//input[@type='password']"):
+            raise RuntimeError("Profile page still shows a login form; login may have failed.")
 
+        step = "finding resume upload field"
         upload_input = wait.until(
             EC.presence_of_element_located((By.XPATH, "//input[@type='file']"))
         )
+        step = "attaching resume"
         upload_input.send_keys(RESUME_PATH)
+        selected_file = upload_input.get_attribute("value") or ""
+        if os.path.basename(RESUME_PATH).lower() not in selected_file.lower():
+            raise RuntimeError("Browser did not attach the expected resume file.")
         time.sleep(5)
 
-        update_headline(driver, wait)  # optional; no-op if config.json has no headlines
+        headlines = CONFIG.get("headlines") or []
+        if headlines:
+            step = "updating headline"
+            if not update_headline(driver, wait):
+                print(
+                    f"[{datetime.now()}] Resume file was attached, but headline update failed."
+                )
+                return False
 
-        print(f"[{datetime.now()}] Profile refreshed successfully.")
+        print(
+            f"[{datetime.now()}] Refresh flow completed: resume file was attached"
+            " and submitted. Naukri's server-side acceptance was not verified."
+        )
         return True
     except Exception as e:
-        print(f"[{datetime.now()}] Refresh failed: {e}")
+        print(f"[{datetime.now()}] Refresh failed while {step}: {e}")
         return False
     finally:
-        driver.quit()
+        if driver is not None:
+            driver.quit()
 
 
 if __name__ == "__main__":

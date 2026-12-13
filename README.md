@@ -16,7 +16,7 @@ text once a day using a Railway Cron schedule.
 
 No other code changes needed.
 
-## Deploy to Railway (1-click)
+## Deploy to Railway
 
 1. Push this repo to **your own GitHub** (must be public, or private with
    Railway's GitHub app granted access).
@@ -24,7 +24,10 @@ No other code changes needed.
    (replace with your repo path once pushed — Railway opens a pre-filled
    deploy screen for it).
 3. Railway auto-detects `railway.json` + `Dockerfile` — no build config needed.
-4. Add these variables in the Railway dashboard before/after first deploy:
+4. Confirm the Railway service uses the Cron schedule from `railway.json`
+   (`30 3 * * *`, daily at 09:00 IST / 03:30 UTC). Cron uses UTC; no public
+   domain is needed.
+5. Add these variables in the Railway dashboard:
 
    | Variable | Value |
    |---|---|
@@ -32,15 +35,36 @@ No other code changes needed.
    | `NAUKRI_PASSWORD` | your Naukri password |
    | `RESUME_URL` | direct-download link to your resume PDF |
 
-5. Deploy. The included Railway config runs the app once daily at **09:00 IST**
+6. Deploy. The included Railway config runs the app once daily at **09:00 IST**
    (03:30 UTC). Check **Deployments → Logs** for
-   `Profile refreshed successfully.`
+   `Refresh flow completed`.
+
+The app verifies that the profile page is accessible and that the resume file
+was attached in the browser. Naukri does not expose a stable confirmation that
+the upload was accepted, so check the profile or Railway logs after the first
+scheduled run. If headline variants are configured, a headline update failure
+is reported as a failed run.
 
 To change the run time, update `deploy.cronSchedule` in `railway.json` using a
 UTC cron expression. The scheduled command is `python app.py --once`, so each
 run exits after refreshing instead of staying alive as a worker. The
 `REFRESH_INTERVAL_HOURS` and `JITTER_FRACTION` settings only apply when running
 the app as a continuous worker (`python app.py`).
+
+## First-run checklist and troubleshooting
+
+- Trigger one run manually from Railway and confirm the account's profile shows
+  the expected resume before relying on the daily schedule.
+- If login fails or the app is redirected back to login, verify the credentials.
+  If Naukri requests an OTP, CAPTCHA, or other verification, this unattended
+  browser run cannot complete that step.
+- If logs say the resume upload field or headline could not be found, Naukri may
+  have changed its page. Update the corresponding XPath in `config.json` and
+  test another one-shot run.
+- `Refresh flow completed` means the browser attached and submitted the file;
+  it does not prove that Naukri accepted it. Verify the profile after the run.
+- If scheduled runs do not start, check Railway's Cron setting and the
+  deployment logs. Cron expressions use UTC.
 
 ## Test locally first (recommended)
 
