@@ -24,4 +24,4 @@ COPY config.json .
 # No resume is baked into the image — it's fetched at runtime from RESUME_URL
 # (set as a Railway variable), so this Dockerfile is safe to keep in a public repo.
 
-CMD ["python", "app.py"]
+CMD ["python", "app.py", "--once"]
