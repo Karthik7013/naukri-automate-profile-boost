@@ -6,8 +6,9 @@ text once a day using a Railway Cron schedule.
 ## Setup (2 things to edit before deploying)
 
 1. **`config.json`** — fill in:
-   - `headlines`: 2+ headline variants (your real ones)
-   - `resume_path`: only needed for local runs; ignored on Railway
+   - `headlines`: 0 to keep headline unchanged, or 2+ real variants
+   - `resume_path`: only needed for local runs; defaults to
+     `/app/resume.pdf` for Railway
 
 2. **Host your resume somewhere with a direct download link** (Google Drive
    "anyone with link" share converted to a direct-download URL, Dropbox,

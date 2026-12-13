@@ -1,9 +1,6 @@
 {
-  "resume_path": "/path/to/your/resume.pdf",
-  "headlines": [
-    "Put your first headline variant here",
-    "Put your second headline variant here"
-  ],
+  "resume_path": "/app/resume.pdf",
+  "headlines": [],
   "selectors": {
     "headline_edit_button": "//div[contains(@class,'resumeHeadline')]//span[contains(@class,'edit')]",
     "headline_textarea": "//textarea[contains(@id,'resumeHeadline') or contains(@class,'resumeHeadline')]",

@@ -70,11 +70,24 @@ def ensure_resume() -> bool:
         print(f"[{datetime.now()}] RESUME_URL must be a full absolute HTTP(S) URL.")
         return False
     try:
-        resp = requests.get(resume_url, timeout=30)
+        resp = requests.get(resume_url, timeout=30, stream=True)
         resp.raise_for_status()
+        content_type = resp.headers.get("Content-Type", "").lower()
+        content = resp.content
+        if content_type and "pdf" not in content_type:
+            print(
+                f"[{datetime.now()}] RESUME_URL returned {content_type}, not a PDF."
+            )
+            return False
+        if len(content) > 10 * 1024 * 1024:
+            print(f"[{datetime.now()}] Resume download exceeds the 10 MB limit.")
+            return False
+        if not content.startswith(b"%PDF-"):
+            print(f"[{datetime.now()}] Downloaded resume is not a valid PDF file.")
+            return False
         os.makedirs(os.path.dirname(RESUME_PATH), exist_ok=True)
         with open(RESUME_PATH, "wb") as f:
-            f.write(resp.content)
+            f.write(content)
         print(f"[{datetime.now()}] Downloaded resume to {RESUME_PATH}.")
         return True
     except Exception as e:
