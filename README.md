@@ -1,8 +1,7 @@
 # Naukri Profile Auto-Refresh
 
-Logs into Naukri, re-uploads your resume, and rotates your headline text on a
-randomized ~10h schedule — keeps your profile looking active without a fixed,
-bot-like cadence.
+Logs into Naukri, re-uploads your resume, and optionally rotates your headline
+text once a day using a Railway Cron schedule.
 
 ## Setup (2 things to edit before deploying)
 
@@ -32,12 +31,16 @@ No other code changes needed.
    | `NAUKRI_EMAIL` | your Naukri login email |
    | `NAUKRI_PASSWORD` | your Naukri password |
    | `RESUME_URL` | direct-download link to your resume PDF |
-   | `REFRESH_INTERVAL_HOURS` | `10` (default, safe) |
-   | `JITTER_FRACTION` | `0.25` (default, safe) |
 
-5. Deploy. Check **Deployments → Logs** for `Profile refreshed successfully.`
+5. Deploy. The included Railway config runs the app once daily at **09:00 IST**
+   (03:30 UTC). Check **Deployments → Logs** for
+   `Profile refreshed successfully.`
 
-That's it — it runs continuously, refreshing on a jittered ~10h cycle.
+To change the run time, update `deploy.cronSchedule` in `railway.json` using a
+UTC cron expression. The scheduled command is `python app.py --once`, so each
+run exits after refreshing instead of staying alive as a worker. The
+`REFRESH_INTERVAL_HOURS` and `JITTER_FRACTION` settings only apply when running
+the app as a continuous worker (`python app.py`).
 
 ## Test locally first (recommended)
 
